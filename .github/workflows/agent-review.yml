@@ -1,0 +1,36 @@
+# Hands the pull request to the Playwright bot when a maintainer applies agent-review. Nothing
+# else of the bot lives in this repo. Apply the label again to start another run.
+name: "Agent: review"
+
+on:
+  # Runs from the default branch, also when the PR has a merge conflict. It never checks out the
+  # PR. The job skips a PR from a fork: the bot cannot push to a fork.
+  pull_request_target:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  pr:
+    name: Hand the PR to the bot
+    if: >-
+      github.repository_owner == 'microsoft' && github.event.label.name == 'agent-review'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      id: app-token
+      with:
+        client-id: ${{ vars.PLAYWRIGHT_APP_CLIENT_ID }}
+        private-key: ${{ secrets.PLAYWRIGHT_PRIVATE_KEY }}
+        owner: microsoft
+        repositories: devops.playwright.dev
+        permission-actions: write
+    - name: Start the bot
+      env:
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        NUMBER: ${{ github.event.pull_request.number }}
+      run: >-
+        gh workflow run pr.yml --repo microsoft/devops.playwright.dev --ref main
+        -f repo="$GITHUB_REPOSITORY" -f pr="$NUMBER"

@@ -1,0 +1,28 @@
+**/__pycache__/
+# The microsoft/playwright checkout at the commit in DRIVER_VERSION (scripts/upstream.py).
+/.upstream/
+driver/
+playwright/driver/
+playwright.egg-info/
+build/
+dist/
+venv/
+.idea/
+**/*.pyc
+env/
+htmlcov/
+.coverage*
+.DS_Store
+.vscode/
+.eggs
+_repo_version.py
+coverage.xml
+junit/
+htmldocs/
+utils/docker/dist/
+Pipfile
+Pipfile.lock
+.venv/
+
+# Written by the release pipeline (npmAuthenticate@0); holds feed credentials.
+.npmrc
