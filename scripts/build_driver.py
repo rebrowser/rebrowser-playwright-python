@@ -159,6 +159,18 @@ def run_npm(args: List[str], cwd: Path) -> None:
 
 def build_playwright_core(commit: str, work_dir: Path) -> Path:
     """Build .upstream/ and extract its playwright-core package into work_dir."""
+    # rebrowser-patches: REBROWSER_DRIVER_TGZ points at the locally built, patched
+    # rebrowser-playwright-core tarball, which is used instead of building .upstream/.
+    local_tgz = os.environ.get("REBROWSER_DRIVER_TGZ")
+    if local_tgz:
+        print(f"Using local driver tarball {local_tgz}", flush=True)
+        with tarfile.open(local_tgz, "r:gz") as tar:
+            _extract_members(
+                tar,
+                work_dir,
+                [m for m in tar.getmembers() if m.name.startswith("package/")],
+            )
+        return work_dir / "package"
     if upstream.local_changes():
         raise SystemExit(
             f"{upstream.UPSTREAM_DIR} has local changes. The driver bundles are named "
@@ -270,7 +282,8 @@ def build(suffixes: Set[str]) -> None:
         )
         return
 
-    upstream.require_checkout()
+    if not os.environ.get("REBROWSER_DRIVER_TGZ"):
+        upstream.require_checkout()
     with tempfile.TemporaryDirectory(prefix="pw-driver-") as tmp_name:
         work_dir = Path(tmp_name)
         package_dir = build_playwright_core(commit, work_dir)

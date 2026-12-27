@@ -20,6 +20,7 @@ not ported: the Python API takes JavaScript source only.
 """
 
 import asyncio
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Mapping, Union
 
@@ -70,4 +71,8 @@ async def _read_file(path: Union[str, Path]) -> str:
 
 
 def add_source_url_to_script(source: str, path: Union[str, Path]) -> str:
+    # rebrowser-patches: the page can read this comment, and it names a local file.
+    # REBROWSER_PATCHES_SOURCE_URL=0 keeps it.
+    if os.environ.get("REBROWSER_PATCHES_SOURCE_URL") != "0":
+        return source
     return f"{source}\n//# sourceURL={str(path).replace(chr(10), '')}"

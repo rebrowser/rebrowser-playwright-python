@@ -29,6 +29,7 @@ expect_navigation(), a context manager around wait_for_navigation().
 """
 
 import asyncio
+import os
 from pathlib import Path
 from typing import (
     TYPE_CHECKING,
@@ -464,6 +465,22 @@ class Frame(ChannelOwner):
         )
         return parse_result(result["value"])
 
+    async def _rebrowser_read_all(self, selector: str, expression: str) -> Any:
+        # rebrowser-patches: eval_on_selector_all() for functions that only read the DOM. The
+        # argument, which no value of a caller turns into, tells the server not to run them in
+        # the page's world.
+        result = await self._channel.evalOnSelectorAll(
+            selector=selector,
+            expression=expression,
+            isFunction=None,
+            arg={
+                "value": {"v": "undefined", "s": "rebrowser-patches:read"},
+                "handles": [],
+            },
+            timeout=NO_TIMEOUT,
+        )
+        return parse_result(result["value"])
+
     async def query_selector_all(self, selector: str) -> List[ElementHandle]:
         result = await self._channel.querySelectorAll(
             selector=selector, timeout=NO_TIMEOUT
@@ -545,7 +562,9 @@ class Frame(ChannelOwner):
         # Python: the options are parameters, so `copy` is the content.
         if path:
             content = (await _read_file(path)).decode("utf-8", "replace")
-            content += "/*# sourceURL=" + str(path).replace("\n", "") + "*/"
+            # rebrowser-patches: the page can read this, see add_source_url_to_script()
+            if os.environ.get("REBROWSER_PATCHES_SOURCE_URL") == "0":
+                content += "/*# sourceURL=" + str(path).replace("\n", "") + "*/"
         return ElementHandle.from_(
             (
                 await self._channel.addStyleTag(

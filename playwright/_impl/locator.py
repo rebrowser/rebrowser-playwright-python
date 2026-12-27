@@ -940,15 +940,13 @@ class Locator:
         return [self.nth(i) for i in range(await self.count())]
 
     async def all_inner_texts(self) -> List[str]:
-        return await self._frame.eval_on_selector_all(
-            self._selector, expression="ee => ee.map(e => e.innerText)", arg=None
+        return await self._frame._rebrowser_read_all(
+            self._selector, "ee => ee.map(e => e.innerText)"
         )
 
     async def all_text_contents(self) -> List[str]:
-        return await self._frame.eval_on_selector_all(
-            self._selector,
-            expression="ee => ee.map(e => e.textContent || '')",
-            arg=None,
+        return await self._frame._rebrowser_read_all(
+            self._selector, "ee => ee.map(e => e.textContent || '')"
         )
 
     async def wait_for(

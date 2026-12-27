@@ -1,16 +1,16 @@
 [build-system]
-requires = ["setuptools==84.2.1", "setuptools-scm==10.3.4", "wheel==0.48.0", "auditwheel==6.7.0"]
+requires = ["setuptools==84.2.1", "wheel==0.48.0", "auditwheel==6.7.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "playwright"
+name = "rebrowser_playwright"
+version = "1.66.1"
 description = "A high-level API to automate web browsers"
 authors = [
     {name = "Microsoft Corporation"}
 ]
 readme = "README.md"
 license = "Apache-2.0"
-dynamic = ["version"]
 requires-python = ">=3.10"
 # Please when changing dependencies run the following commands to update requirements.txt:
 # - pip install uv==0.5.4
@@ -32,34 +32,36 @@ classifiers = [
 ]
 
 [project.urls]
-homepage = "https://github.com/Microsoft/playwright-python"
-"Release notes" = "https://github.com/microsoft/playwright-python/releases"
+homepage = "https://github.com/rebrowser/rebrowser-playwright-python"
+"Release notes" = "https://github.com/rebrowser/rebrowser-patches/releases"
+Issues = "https://github.com/rebrowser/rebrowser-patches/issues"
 
 [project.scripts]
-playwright = "playwright.__main__:main"
+rebrowser_playwright = "rebrowser_playwright.__main__:main"
 
 [project.entry-points.pyinstaller40]
-hook-dirs = "playwright._impl.__pyinstaller:get_hook_dirs"
+hook-dirs = "rebrowser_playwright._impl.__pyinstaller:get_hook_dirs"
 
 [tool.setuptools]
 packages = [
-    "playwright",
-    "playwright.async_api",
-    "playwright.sync_api",
-    "playwright._impl",
-    "playwright._impl.__pyinstaller",
-    "playwright._impl.isomorphic",
-    "playwright._impl.protocol",
-    "playwright._impl.utils",
+    "rebrowser_playwright",
+    "rebrowser_playwright.async_api",
+    "rebrowser_playwright.sync_api",
+    "rebrowser_playwright._impl",
+    "rebrowser_playwright._impl.__pyinstaller",
+    "rebrowser_playwright._impl.isomorphic",
+    "rebrowser_playwright._impl.protocol",
+    "rebrowser_playwright._impl.utils",
 ]
 include-package-data = true
 
 [tool.setuptools.exclude-package-data]
 # The rules of the port, for the people who write it; not for the wheel.
-"playwright._impl" = ["AGENTS.md"]
+"rebrowser_playwright._impl" = ["AGENTS.md"]
 
-[tool.setuptools_scm]
-version_file = "playwright/_repo_version.py"
+# setuptools_scm used to pick up py.typed from git; list it explicitly now
+[tool.setuptools.package-data]
+rebrowser_playwright = ["py.typed"]
 
 [tool.pytest.ini_options]
 addopts = "-Wall -rsx -vv -s"
